@@ -29,8 +29,23 @@
     toggleBtn: null,
     panel: null,
     kbContainer: null,
-    statusBadge: null
+    statusBadge: null,
+    repeatDelayTimer: null,
+    repeatLoopTimer: null
   };
+
+  function stopKeyRepeat() {
+    if (state.repeatDelayTimer !== null) {
+      clearTimeout(state.repeatDelayTimer);
+      state.repeatDelayTimer = null;
+    }
+    if (state.repeatLoopTimer !== null) {
+      clearInterval(state.repeatLoopTimer);
+      state.repeatLoopTimer = null;
+    }
+  }
+
+  global.addEventListener('blur', stopKeyRepeat);
 
   var SPECIAL_KEY_CODES = {
     Backspace: { code: 'Backspace', keyCode: 8 },
@@ -276,7 +291,7 @@
       '  background: rgba(255,255,255,0.1); color: #fff;',
       '  font-size: 15px; font-weight: 500;',
       '  display: flex; align-items: center; justify-content: center;',
-      '  cursor: pointer; -webkit-tap-highlight-color: transparent;',
+      '  cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;',
       '  transition: background 0.08s ease, transform 0.06s ease;',
       '}',
       '.kp-key:active, .kp-key.pressed { background: rgba(255,255,255,0.28); transform: scale(0.96); }',
@@ -392,6 +407,7 @@
   }
 
   function renderKeyboard() {
+    stopKeyRepeat();
     if (!state.kbContainer) return;
     state.kbContainer.innerHTML = '';
 
@@ -433,18 +449,41 @@
           btn.classList.add('active-mod');
         }
 
+        var isBackspace = def.type === 'key' && def.key === 'Backspace';
+        var handledByPointer = false;
+
         btn.addEventListener('pointerdown', function (e) {
           e.preventDefault();
           btn.classList.add('pressed');
+          if (isBackspace) {
+            handledByPointer = true;
+            stopKeyRepeat();
+            dispatchVirtualKey('Backspace');
+            state.repeatDelayTimer = setTimeout(function () {
+              state.repeatLoopTimer = setInterval(function () {
+                dispatchVirtualKey('Backspace');
+              }, 65);
+            }, 380);
+          }
         });
         btn.addEventListener('pointerup', function () {
           btn.classList.remove('pressed');
+          if (isBackspace) stopKeyRepeat();
         });
         btn.addEventListener('pointercancel', function () {
           btn.classList.remove('pressed');
+          if (isBackspace) stopKeyRepeat();
+        });
+        btn.addEventListener('pointerleave', function () {
+          btn.classList.remove('pressed');
+          if (isBackspace) stopKeyRepeat();
         });
         btn.addEventListener('click', function (e) {
           e.preventDefault();
+          if (isBackspace && handledByPointer) {
+            handledByPointer = false;
+            return;
+          }
           if (def.type === 'shift') {
             state.shift = !state.shift;
             renderKeyboard();
@@ -486,6 +525,7 @@
   }
 
   function toggleOption(next) {
+    if (!next) stopKeyRepeat();
     state.optionOpen = Boolean(next);
     syncVisibility();
     return state.optionOpen;
