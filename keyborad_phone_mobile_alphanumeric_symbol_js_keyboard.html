@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>keyborad-phone | Mobile Alphanumeric & Symbol JS Keyboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 120px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin: 0 0 8px;
+    }
+    .sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      margin: 0 0 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn.secondary {
+      background: #334155;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: #93c5fd;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      margin-top: 8px;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    #log {
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .log-item { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .tag-lib { color: #38bdf8; font-weight: 700; }
+    .tag-real { color: #4ade80; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⌨️ keyborad-phone</h1>
+    <p class="sub">
+      スマホでも英数字・記号の仮想キーボードを出して JS の <code>keydown / keyup</code> イベントをそのまま動かせる軽量ライブラリ
+    </p>
+
+    <div class="card">
+      <h2>1. 読み込み方法（GitHub Pages CDN）</h2>
+      <pre><code>&lt;script src="https://doraelove9.github.io/keyborad-phone/keyborad-phone.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  keyborad.output = true;
+&lt;/script&gt;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>2. ライブデモ &amp; 状態チェック</h2>
+      <div class="row" style="margin-bottom: 12px;">
+        <button class="btn" id="toggleOutputBtn">keyborad.output を切替</button>
+        <button class="btn secondary" id="checkOptionBtn">isKeyOption() を確認</button>
+        <span class="status-pill" id="outputStatus">output: true</span>
+        <span class="status-pill" id="optionStatus">isKeyOption(): false</span>
+      </div>
+
+      <label for="demoInput">入力テスト欄（タップして右上の ⌨️ マークから打ってみてね）</label>
+      <input id="demoInput" type="text" placeholder="ここに入力または物理/仮想キーでテスト..." />
+
+      <div id="log">イベントログがここに表示されます...</div>
+    </div>
+
+    <div class="card">
+      <h2>3. API リファレンス</h2>
+      <pre><code>// 右上のオプションマーク表示ON/OFF
+keyborad.output = true;
+
+// オプション画面（仮想キーボード）が開いているか (Boolean)
+isKeyOption(); // true or false
+
+// イベントがライブラリの仮想キーか本物のキーか (Boolean)
+window.addEventListener('keydown', (e) => {
+  if (isKey(e)) {
+    console.log('ライブラリのキー:', e.key);
+  } else {
+    console.log('本物のキー:', e.key);
+  }
+});</code></pre>
+    </div>
+  </div>
+
+  <script src="./keyborad-phone.js"></script>
+  <script>
+    keyborad.output = true;
+
+    const outputStatus = document.getElementById('outputStatus');
+    const optionStatus = document.getElementById('optionStatus');
+    const logEl = document.getElementById('log');
+
+    function refreshBadges() {
+      outputStatus.textContent = 'output: ' + keyborad.output;
+      optionStatus.textContent = 'isKeyOption(): ' + isKeyOption();
+    }
+
+    document.getElementById('toggleOutputBtn').addEventListener('click', () => {
+      keyborad.output = !keyborad.output;
+      refreshBadges();
+    });
+
+    document.getElementById('checkOptionBtn').addEventListener('click', () => {
+      refreshBadges();
+    });
+
+    setInterval(refreshBadges, 300);
+
+    window.addEventListener('keydown', (e) => {
+      const fromLib = isKey(e);
+      const line = document.createElement('div');
+      line.className = 'log-item';
+      line.innerHTML =
+        `<span class="${fromLib ? 'tag-lib' : 'tag-real'}">[${fromLib ? 'LIBRARY' : 'REAL'}]</span> ` +
+        `key="${e.key}" code="${e.code}" isKey(e)=${fromLib} isKey()=${isKey()} isKeyOption()=${isKeyOption()}`;
+      if (logEl.textContent.includes('イベントログがここに表示されます')) {
+        logEl.innerHTML = '';
+      }
+      logEl.prepend(line);
+    });
+  </script>
+</body>
+</html>
